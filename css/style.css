@@ -1,0 +1,510 @@
+/* 26-0 — Sultanlar Ligi Namağlup Simülatörü */
+
+:root {
+  --bg: #0d0d14;
+  --bg2: #15151f;
+  --card: #1b1b28;
+  --card2: #222234;
+  --line: #2e2e44;
+  --text: #f2f2f8;
+  --muted: #9a9ab0;
+  --accent: #c5a3ff;   /* kulüp seçilince kulüp rengine döner */
+  --accent2: #1b1b28;
+  --win: #2ecc71;
+  --loss: #ff5d6c;
+  --gold: #ffd24a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { color-scheme: dark; }
+
+body {
+  font-family: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(1200px 500px at 80% -100px, rgba(120, 80, 220, .18), transparent),
+    radial-gradient(900px 400px at -100px 100%, rgba(255, 170, 60, .08), transparent),
+    var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+button { font-family: inherit; }
+
+a { color: var(--accent); }
+
+/* ---------- Üst bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(13, 13, 20, .8);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.brand { cursor: pointer; display: flex; align-items: baseline; gap: 10px; }
+.brand-score {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: var(--accent);
+}
+.brand-sub { font-size: 12px; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; }
+.topbar-right { display: flex; gap: 8px; }
+
+/* ---------- Butonlar ---------- */
+.btn {
+  border: 1px solid var(--line);
+  background: var(--card2);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 10px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .12s ease, filter .12s ease, background .12s ease;
+}
+.btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent2);
+  font-weight: 800;
+}
+.btn-ghost { background: transparent; }
+.btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+.btn-lg { padding: 13px 26px; font-size: 17px; }
+.btn-xl { padding: 16px 38px; font-size: 19px; letter-spacing: .04em; border-radius: 16px; }
+.btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+
+/* ---------- Genel ekran ---------- */
+#app { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
+.screen-title { font-size: 28px; font-weight: 800; text-align: center; }
+.screen-sub { color: var(--muted); text-align: center; margin: 8px auto 24px; max-width: 620px; }
+.hl { color: var(--accent); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px;
+}
+.card-title { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+
+.chip {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  letter-spacing: .04em;
+}
+.chip.big { font-size: 14px; padding: 6px 14px; }
+
+/* ---------- Başlangıç ---------- */
+.hero { text-align: center; padding: 40px 0 20px; }
+.hero-ball { font-size: 56px; animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+.hero-title {
+  font-size: clamp(72px, 16vw, 150px);
+  font-weight: 900;
+  line-height: 1;
+  background: linear-gradient(120deg, var(--gold), #ff9d5c, var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero-title .dash { color: transparent; }
+.hero-sub { letter-spacing: .35em; font-weight: 700; color: var(--muted); margin: 8px 0 18px; font-size: clamp(11px, 2.4vw, 15px); }
+.hero-desc { max-width: 560px; margin: 0 auto 28px; color: #c8c8da; line-height: 1.6; }
+.hero .btn-xl { margin-bottom: 12px; }
+.hero .btn-ghost { display: inline-block; margin: 0 auto 6px; }
+
+.records { display: flex; gap: 14px; justify-content: center; margin: 30px 0 10px; flex-wrap: wrap; }
+.rec {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 20px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.rec span { display: block; font-size: 24px; font-weight: 900; color: var(--gold); }
+
+.credit { margin-top: 26px; font-size: 12px; color: #62627a; }
+
+/* ---------- Çark ---------- */
+.wheel-wrap { position: relative; width: 320px; height: 320px; margin: 10px auto; }
+.wheel-wrap.small { width: 260px; height: 260px; }
+.wheel-pointer {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 26px;
+  color: var(--text);
+  z-index: 5;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, .6);
+}
+.wheel {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 6px solid #34344e;
+  box-shadow: 0 0 0 4px #0d0d14, 0 14px 40px rgba(0, 0, 0, .5), inset 0 0 30px rgba(0, 0, 0, .35);
+  position: relative;
+  transition: transform 4.2s cubic-bezier(.12, .68, .16, 1);
+  will-change: transform;
+}
+.wheel-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.wheel-label span {
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .03em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+}
+.wheel-actions { text-align: center; margin: 18px 0 6px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+.identity-result { text-align: center; margin-top: 18px; animation: pop .35s ease; }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.identity-result h3 { font-size: 26px; margin: 12px 0 4px; }
+.identity-result p { color: var(--muted); margin-bottom: 8px; }
+
+.club-badge {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 22px;
+  background: var(--cb1, var(--accent));
+  color: var(--cb2, #111);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .45);
+}
+.club-badge.sm { width: 56px; height: 56px; font-size: 15px; }
+
+/* ---------- Kadro kurma ---------- */
+.squad-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 420px) 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.court {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .05), transparent 30%),
+    repeating-linear-gradient(90deg, transparent 0 60px, rgba(255, 255, 255, .025) 60px 61px),
+    linear-gradient(180deg, #c2571f22, transparent 50%),
+    #21304d;
+  border: 2px solid #3b4f78;
+  border-radius: 18px;
+  padding: 26px 16px 16px;
+  overflow: hidden;
+}
+.court-net {
+  position: absolute;
+  top: 12px;
+  left: 6%;
+  right: 6%;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, #dfe6f5 0 8px, transparent 8px 12px);
+  border-radius: 4px;
+  opacity: .8;
+}
+.court-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+.slot-card {
+  background: rgba(13, 13, 20, .72);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 8px;
+  text-align: center;
+  min-height: 86px;
+}
+.slot-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(255, 255, 255, .12); }
+.slot-pos { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+.slot-name { font-size: 13px; font-weight: 700; line-height: 1.2; }
+.slot-empty { font-size: 22px; color: #3f3f5c; padding: 6px 0; }
+.slot-meta { display: flex; gap: 6px; justify-content: center; align-items: center; margin-top: 6px; }
+.slot-rating { font-weight: 900; color: var(--gold); font-size: 13px; }
+.coach-slot { background: rgba(40, 30, 12, .6); }
+
+.chem-panel { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.chem-row { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 10px; }
+.chem-row span:first-child { color: var(--muted); min-width: 110px; }
+.chem-bar { flex: 1; height: 10px; background: #11111c; border-radius: 999px; overflow: hidden; }
+.chem-fill { height: 100%; width: 0; background: linear-gradient(90deg, #54d6ff, var(--gold)); border-radius: 999px; transition: width .4s ease; }
+.power-val { color: var(--gold); font-size: 18px; }
+.chem-hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+.pick-panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; min-height: 420px; }
+.pick-title { font-size: 22px; text-align: center; }
+.pick-sub { color: var(--muted); text-align: center; margin: 8px 0 14px; }
+
+.cand-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 18px 0; }
+.player-card {
+  width: 190px;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--pc1, #555) 28%, var(--card2)), var(--card2) 55%);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: pop .3s ease;
+}
+.player-card .btn { margin-top: auto; }
+.pc-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+.pc-rating { font-weight: 900; color: var(--gold); font-size: 16px; }
+.pc-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  margin: 2px auto;
+  background: var(--pc1, var(--accent));
+  color: var(--pc2, #111);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 20px;
+}
+.coach-card .pc-avatar { background: #585874; color: #fff; }
+.pc-name { font-weight: 800; font-size: 16px; line-height: 1.2; }
+.pc-era { font-size: 11px; color: var(--muted); }
+.pc-note { font-size: 12px; color: #b9b9cf; min-height: 30px; line-height: 1.35; }
+
+/* ---------- Sezon ---------- */
+.season-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.season-header h2 { font-size: 24px; }
+.season-header p { color: var(--muted); margin-top: 2px; }
+.badge { padding: 8px 16px; border-radius: 999px; font-weight: 900; letter-spacing: .08em; font-size: 13px; }
+.badge-alive { background: rgba(46, 204, 113, .15); color: var(--win); border: 1px solid rgba(46, 204, 113, .4); }
+.badge-lost { background: rgba(255, 93, 108, .12); color: var(--loss); border: 1px solid rgba(255, 93, 108, .4); }
+
+.season-layout { display: grid; grid-template-columns: 1.25fr .9fr; gap: 20px; align-items: start; }
+.season-main, .season-side { display: flex; flex-direction: column; gap: 20px; }
+
+.next-match { text-align: center; }
+.vs-row { display: flex; align-items: center; justify-content: space-evenly; gap: 10px; margin: 14px 0 18px; }
+.vs-team { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 180px; }
+.vs-team strong { font-size: 15px; line-height: 1.2; }
+.vs-team span { font-size: 12px; color: var(--muted); letter-spacing: .06em; }
+.vs-x { font-size: 22px; font-weight: 900; color: var(--muted); }
+
+.tactic-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
+.tactic-btn {
+  background: var(--card2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  width: 170px;
+  transition: border-color .15s ease, transform .12s ease;
+}
+.tactic-btn small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; margin-top: 4px; line-height: 1.3; }
+.tactic-btn:hover { transform: translateY(-2px); }
+.tactic-btn.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+.fixture-list { max-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.fx-row {
+  display: grid;
+  grid-template-columns: 26px 48px 1fr 38px 44px;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.fx-row.now { background: rgba(255, 255, 255, .06); outline: 1px solid var(--line); }
+.fx-week { color: var(--muted); font-weight: 700; }
+.fx-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-ha { font-size: 10px; color: var(--muted); letter-spacing: .06em; }
+.fx-win { color: var(--win); font-weight: 900; }
+.fx-loss { color: var(--loss); font-weight: 900; }
+.fx-pending { color: #44445e; }
+
+.standings table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.standings th, .standings td { padding: 6px 4px; text-align: center; border-bottom: 1px solid #23233a; }
+.standings th { color: var(--muted); font-weight: 600; font-size: 11px; letter-spacing: .05em; }
+.standings .tl { text-align: left; }
+.standings tr.me td { background: rgba(255, 255, 255, .06); font-weight: 700; }
+.standings-note { font-size: 11px; color: var(--muted); margin-top: 10px; text-align: center; }
+
+.squad-mini { display: flex; flex-direction: column; gap: 6px; }
+.mini-row { display: grid; grid-template-columns: 48px 1fr auto 34px; gap: 8px; align-items: center; font-size: 13px; }
+.mini-row.coach { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 4px; }
+.mini-name { font-weight: 600; }
+.mini-pos { color: var(--muted); font-size: 11px; }
+.mini-rate { color: var(--gold); font-weight: 800; text-align: right; }
+
+/* ---------- Maç merkezi ---------- */
+.match-center { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.scoreboard {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+}
+.sb-team { display: flex; align-items: center; gap: 14px; justify-content: center; flex-wrap: wrap; text-align: center; }
+.sb-team strong { font-size: 16px; }
+.sb-sets {
+  font-size: 40px;
+  font-weight: 900;
+  color: var(--gold);
+  min-width: 46px;
+}
+.sb-mid { text-align: center; }
+.sb-pts { font-size: 26px; font-weight: 800; letter-spacing: .05em; }
+.sb-setno { font-size: 11px; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; margin-top: 2px; }
+.sb-chips { margin-top: 6px; display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; }
+.sb-chips.big { margin: 10px 0; }
+.set-chip {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #11111c;
+  border: 1px solid var(--line);
+}
+.set-chip.w { color: var(--win); border-color: rgba(46, 204, 113, .5); }
+.set-chip.l { color: var(--loss); border-color: rgba(255, 93, 108, .5); }
+
+.momentum-wrap { display: flex; align-items: center; gap: 10px; }
+.momentum-label { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: .08em; min-width: 36px; text-align: center; }
+.momentum-bar { flex: 1; height: 10px; border-radius: 999px; background: #2a1622; overflow: hidden; border: 1px solid var(--line); }
+.momentum-fill {
+  height: 100%;
+  width: 50%;
+  background: linear-gradient(90deg, var(--win), #a3e9c0);
+  border-radius: 999px;
+  transition: width .35s ease;
+}
+
+.match-controls { display: flex; gap: 10px; justify-content: flex-end; }
+
+.feed {
+  height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.feed-line { padding: 7px 10px; border-radius: 10px; background: #16161f; border-left: 3px solid #33334d; animation: slideIn .22s ease; }
+.feed-line.us { border-left-color: var(--win); }
+.feed-line.opp { border-left-color: var(--loss); }
+.feed-line.soft { opacity: .85; }
+.feed-line.note { background: transparent; border-left-color: var(--gold); color: #d7d7ea; }
+.feed-score { font-weight: 900; color: var(--muted); margin-right: 6px; font-size: 12px; }
+@keyframes slideIn { from { transform: translateY(-6px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.match-end { text-align: center; padding: 22px; }
+.match-won { color: var(--win); font-size: 28px; margin-bottom: 6px; }
+.match-lost { color: var(--loss); font-size: 28px; margin-bottom: 6px; }
+.match-end p { color: #c8c8da; margin: 6px 0; }
+.match-end .btn { margin-top: 14px; }
+
+/* ---------- Sezon sonu ---------- */
+.end-box { text-align: center; padding: 50px 16px; }
+.end-trophy { font-size: 84px; animation: float 2.6s ease-in-out infinite; }
+.end-title { font-size: clamp(26px, 6vw, 44px); font-weight: 900; margin: 14px 0 6px; }
+.end-title.gold {
+  background: linear-gradient(120deg, var(--gold), #fff2c4, var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.end-sub { color: var(--muted); font-size: 17px; }
+.end-stats { display: flex; gap: 14px; justify-content: center; margin: 26px 0; flex-wrap: wrap; }
+.stat-box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 22px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.stat-box span { display: block; font-size: 22px; font-weight: 900; color: var(--text); margin-bottom: 2px; }
+
+/* ---------- Modal ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 5, 10, .7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+.modal {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  max-width: 520px;
+  width: 100%;
+  padding: 26px;
+  max-height: 86vh;
+  overflow-y: auto;
+}
+.modal h3 { font-size: 22px; margin-bottom: 14px; }
+.howto-list { padding-left: 20px; display: flex; flex-direction: column; gap: 10px; color: #d5d5e6; line-height: 1.5; font-size: 14px; }
+.howto-note { font-size: 13px; color: var(--muted); margin: 14px 0 18px; line-height: 1.5; }
+
+/* ---------- Konfeti ---------- */
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 90; display: none; }
+
+/* ---------- Mobil ---------- */
+@media (max-width: 920px) {
+  .squad-layout, .season-layout { grid-template-columns: 1fr; }
+  .fixture-list { max-height: 300px; }
+}
+@media (max-width: 560px) {
+  .topbar { padding: 10px 14px; }
+  .brand-sub { display: none; }
+  #app { padding: 18px 12px 60px; }
+  .wheel-wrap { width: 270px; height: 270px; }
+  .scoreboard { grid-template-columns: 1fr; gap: 6px; }
+  .sb-team { justify-content: space-between; }
+  .feed { height: 260px; font-size: 13px; }
+  .cand-row { gap: 10px; }
+  .player-card { width: 158px; }
+  .vs-row { gap: 4px; }
+}

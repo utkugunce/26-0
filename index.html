@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>26-0 | Sultanlar Ligi Namağlup Simülatörü</title>
+<meta name="description" content="Vodafone Sultanlar Ligi efsanelerinden çarkla rüya kadronu kur, 26 maçlık sezonu namağlup bitir. Hayran yapımı voleybol simülatörü.">
+<meta property="og:title" content="26-0 — Sultanlar Ligi Namağlup Simülatörü">
+<meta property="og:description" content="Çarkı çevir, efsanelerden kadronu kur, 26 maçı da kazan: 26-0!">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏐</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand" id="brandHome">
+    <span class="brand-score">26-0</span>
+    <span class="brand-sub">Sultanlar Ligi Namağlup Simülatörü</span>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-ghost btn-sm" id="btnHowTo">Nasıl Oynanır?</button>
+    <button class="btn btn-ghost btn-sm" id="btnReset">Sıfırla</button>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ============ BAŞLANGIÇ ============ -->
+  <section class="screen" id="screen-start">
+    <div class="hero">
+      <div class="hero-ball">🏐</div>
+      <h1 class="hero-title">26<span class="dash">–</span>0</h1>
+      <p class="hero-sub">SULTANLAR LİGİ NAMAĞLUP SİMÜLATÖRÜ</p>
+      <p class="hero-desc">
+        Çarkı çevir, Sultanlar Ligi tarihinin efsanelerinden rüya kadronu kur ve
+        <strong>26 maçlık sezonu tek maç bile kaybetmeden</strong> tamamla.
+        Hedef: <strong>26 galibiyet, 78 puan.</strong>
+      </p>
+      <button class="btn btn-primary btn-xl" id="btnStart">SEZONA BAŞLA</button>
+      <button class="btn btn-ghost" id="btnContinue" hidden>Kayıtlı Sezona Devam Et</button>
+      <div class="records" id="recordsBox"></div>
+      <p class="credit">Hayran yapımıdır · <a href="https://38-0.online" target="_blank" rel="noopener">38-0.online</a>'dan ilhamla · TVF / Vodafone ile bağlantısı yoktur</p>
+    </div>
+  </section>
+
+  <!-- ============ KULÜP KİMLİĞİ ============ -->
+  <section class="screen" id="screen-identity" hidden>
+    <h2 class="screen-title">Hangi kulübün formasıyla tarih yazacaksın?</h2>
+    <p class="screen-sub">Çark senin yerine karar versin. Rüya kadron bu kulübün adıyla ligde mücadele edecek.</p>
+    <div class="wheel-wrap">
+      <div class="wheel-pointer">▼</div>
+      <div class="wheel" id="identityWheel"></div>
+    </div>
+    <div class="wheel-actions">
+      <button class="btn btn-primary btn-lg" id="btnSpinIdentity">ÇARKI ÇEVİR</button>
+    </div>
+    <div class="identity-result" id="identityResult" hidden></div>
+  </section>
+
+  <!-- ============ KADRO KURMA ============ -->
+  <section class="screen" id="screen-squad" hidden>
+    <h2 class="screen-title" id="squadTitle">Rüya Kadronu Kur</h2>
+    <p class="screen-sub" id="squadSub"></p>
+
+    <div class="squad-layout">
+      <div class="court-panel">
+        <div class="court" id="court"></div>
+        <div class="chem-panel">
+          <div class="chem-row">
+            <span>Takım Kimyası</span>
+            <div class="chem-bar"><div class="chem-fill" id="chemFill"></div></div>
+            <strong id="chemVal">0.0</strong>
+          </div>
+          <div class="chem-row">
+            <span>Takım Gücü</span>
+            <strong id="powerVal" class="power-val">—</strong>
+          </div>
+          <p class="chem-hint">Aynı kulüp ve dönemden oyuncular kimyayı yükseltir. Kimya, takım gücüne +4'e kadar bonus verir.</p>
+        </div>
+      </div>
+
+      <div class="pick-panel" id="pickPanel">
+        <div class="pick-stage" id="pickStage"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SEZON ============ -->
+  <section class="screen" id="screen-season" hidden>
+    <div class="season-header" id="seasonHeader"></div>
+    <div class="season-layout">
+      <div class="season-main">
+        <div class="next-match card" id="nextMatchCard"></div>
+        <div class="card">
+          <h3 class="card-title">Fikstür</h3>
+          <div class="fixture-list" id="fixtureList"></div>
+        </div>
+      </div>
+      <div class="season-side">
+        <div class="card">
+          <h3 class="card-title">Puan Durumu</h3>
+          <div class="standings" id="standingsBox"></div>
+          <p class="standings-note">G 3-0/3-1: 3p · G 3-2: 2p · M 2-3: 1p</p>
+        </div>
+        <div class="card squad-mini-card">
+          <h3 class="card-title">Kadron</h3>
+          <div class="squad-mini" id="squadMini"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MAÇ MERKEZİ ============ -->
+  <section class="screen" id="screen-match" hidden>
+    <div class="match-center">
+      <div class="scoreboard card" id="scoreboard"></div>
+      <div class="momentum-wrap">
+        <span class="momentum-label" id="momLeft"></span>
+        <div class="momentum-bar"><div class="momentum-fill" id="momFill"></div></div>
+        <span class="momentum-label" id="momRight"></span>
+      </div>
+      <div class="match-controls">
+        <button class="btn btn-ghost btn-sm" id="btnSpeed">Tempo: Detaylı</button>
+        <button class="btn btn-ghost btn-sm" id="btnSkip">Sonucu Geç ⏩</button>
+      </div>
+      <div class="feed card" id="feed"></div>
+      <div class="match-end" id="matchEnd" hidden></div>
+    </div>
+  </section>
+
+  <!-- ============ SEZON SONU ============ -->
+  <section class="screen" id="screen-end" hidden>
+    <div class="end-box" id="endBox"></div>
+  </section>
+
+</main>
+
+<!-- ============ MODAL: NASIL OYNANIR ============ -->
+<div class="modal-backdrop" id="howToModal" hidden>
+  <div class="modal">
+    <h3>Nasıl Oynanır?</h3>
+    <ol class="howto-list">
+      <li><strong>Kulübünü çarkla bul.</strong> Rüya kadron, çarkın seçtiği kulübün adıyla Vodafone Sultanlar Ligi'ne katılır.</li>
+      <li><strong>Kadronu kur.</strong> 7 mevki için (pasör, pasör çaprazı, 2 smaçör, 2 orta oyuncu, libero) çarkı çevir; çarkın getirdiği kulüp + dönemin efsanelerinden birini seç. Toplam 3 kez "yeniden çevir" hakkın var.</li>
+      <li><strong>Koçunu seç</strong> ve kimyayı gözet: aynı kulüp/dönemden oyuncular ve uyumlu koç takımını güçlendirir.</li>
+      <li><strong>26 maçı da kazan.</strong> Her hafta taktiğini seç (Servis Baskısı / Blok-Savunma / Dengeli — her taktik birini yener), maçı sayı sayı izle. Tek mağlubiyet rüyayı bitirir!</li>
+    </ol>
+    <p class="howto-note">Puanlama gerçek lig kuralı: 3-0 ve 3-1 galibiyet 3 puan, 3-2 galibiyet 2 puan, 2-3 mağlubiyet 1 puan. Mükemmel sezon = <strong>26-0, 78 puan</strong>.</p>
+    <button class="btn btn-primary" id="btnCloseHowTo">Anladım</button>
+  </div>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
